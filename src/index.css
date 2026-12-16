@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --card2: #f2f2f5;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: rgba(0, 0, 0, 0.08);
+  --ok: #1f9d55;
+  --warn: #c77700;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px -8px rgba(0, 0, 0, 0.08);
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
+}
+.dark {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card2: #2c2c2e;
+  --ink: #f5f5f7;
+  --muted: #9a9aa2;
+  --line: rgba(255, 255, 255, 0.1);
+  --ok: #32d27a;
+  --warn: #ffb340;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px -8px rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card2: var(--card2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --shadow-card: var(--shadow);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  transition: background-color 0.3s ease;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent, #0a84ff); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--accent, #0a84ff) 25%, transparent); }
+
+/* iOS zooms into inputs below 16px; keep them readable. */
+input, select { font-size: 16px; }
+
+.pt-safe { padding-top: max(env(safe-area-inset-top), 12px); }
+.pb-tabbar { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+
+/* ---- tiny motion vocabulary ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-16px) scale(0.98); } to { opacity: 1; transform: none; } }
+.anim-rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-pop { animation: pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.anim-sheet { animation: sheet 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.anim-fade { animation: fade 0.25s ease both; }
+.anim-drop { animation: drop 0.4s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+
+.press { transition: transform 0.15s ease, filter 0.15s ease, background-color 0.2s ease; }
+.press:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
