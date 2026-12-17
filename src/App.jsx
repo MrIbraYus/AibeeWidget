@@ -4,6 +4,7 @@ import { useNow } from './hooks/useNow.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useReminderScheduler } from './hooks/useReminderScheduler.js';
 import { usePushSync } from './hooks/usePushSync.js';
+import { useBadge } from './hooks/useBadge.js';
 import { ReminderBanner, ToastProvider } from './components/ui.jsx';
 import TabBar from './components/TabBar.jsx';
 import TodayView from './views/TodayView.jsx';
@@ -20,6 +21,7 @@ function Shell() {
   useTheme(settings.theme);
   useReminderScheduler(store, useCallback((b) => setBanner(b), []));
   usePushSync(store.state);
+  useBadge(store.state, today);
 
   useEffect(() => {
     if (!['today', 'history', 'settings'].includes(tab)) setTab('today');

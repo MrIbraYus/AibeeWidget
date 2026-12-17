@@ -3,7 +3,7 @@
 //  • Cron:  every minute, decide who is due (same engine as the app) and send Web Push.
 // State lives in one KV namespace (binding CADENCE). Free-tier friendly: no list() calls,
 // only an index key, and writes happen on sync/subscribe/delivery.
-import { dueReminders, markNotified } from '../../src/lib/reminders.js';
+import { dueReminders, markNotified, pendingCount } from '../../src/lib/reminders.js';
 import { reminderMessage, notificationTag } from '../../src/lib/messages.js';
 import { cleanSyncBody } from '../../src/lib/syncPayload.js';
 import { generateVapidKeys, sendPush } from './webpush.js';
@@ -109,7 +109,7 @@ export async function tick(env, now = Date.now(), fetchImpl = fetch) {
     let gone = false;
     for (const { pid, kind } of due) {
       const { title, body } = reminderMessage(pid, kind, dayKey);
-      const payload = JSON.stringify({ title, body, tag: notificationTag(dayKey, pid), url: `./?platform=${pid}`, silent: rec.settings.reminders.silent });
+      const payload = JSON.stringify({ title, body, tag: notificationTag(dayKey, pid), url: `./?platform=${pid}`, silent: rec.settings.reminders.silent, pending: rec.settings.badge ? pendingCount(rec.settings, rec.records, dayKey) : undefined });
       try {
         const res = await sendPush(rec.subscription, payload, vapid, { subject, fetchImpl });
         if (res.status === 404 || res.status === 410) {

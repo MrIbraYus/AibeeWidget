@@ -32,6 +32,7 @@ export function buildSyncPayload(state, nowMs = Date.now()) {
     settings: {
       rolloverHour: settings.rolloverHour,
       reminders: settings.reminders,
+      badge: settings.badge,
       platforms: Object.fromEntries(
         PLATFORM_IDS.map((id) => [id, settings.platforms[id]]),
       ),

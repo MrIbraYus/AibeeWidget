@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import webpush from 'web-push';
-import { dueReminders, markNotified } from '../src/lib/reminders.js';
+import { dueReminders, markNotified, pendingCount } from '../src/lib/reminders.js';
 import { cleanSyncBody as cleanBody } from '../src/lib/syncPayload.js';
 import { reminderMessage, notificationTag } from '../src/lib/messages.js';
 
@@ -45,7 +45,7 @@ export async function tick(now = Date.now()) {
     const delivered = [];
     for (const { pid, kind } of due) {
       const { title, body } = reminderMessage(pid, kind, dayKey);
-      const payload = JSON.stringify({ title, body, tag: notificationTag(dayKey, pid), url: `./?platform=${pid}`, silent: rec.settings.reminders.silent });
+      const payload = JSON.stringify({ title, body, tag: notificationTag(dayKey, pid), url: `./?platform=${pid}`, silent: rec.settings.reminders.silent, pending: rec.settings.badge ? pendingCount(rec.settings, rec.records, dayKey) : undefined });
       try {
         await webpush.sendNotification(rec.subscription, payload, { TTL: 3600, urgency: 'normal' });
         delivered.push(pid);

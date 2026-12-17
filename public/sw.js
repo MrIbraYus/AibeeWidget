@@ -74,8 +74,13 @@ self.addEventListener('push', (event) => {
     data = { title: 'Time to post', body: event.data ? event.data.text() : '' };
   }
   const title = data.title || 'Time to post';
+  // Refresh the icon badge with the server-computed pending count (works while the app is closed).
+  const badge =
+    typeof data.pending === 'number' && 'setAppBadge' in self.navigator
+      ? (data.pending > 0 ? self.navigator.setAppBadge(data.pending) : self.navigator.clearAppBadge()).catch(() => {})
+      : Promise.resolve();
   event.waitUntil(
-    self.registration.showNotification(title, {
+    Promise.all([badge, self.registration.showNotification(title, {
       body: data.body || '',
       tag: data.tag, // same tag as the in-app reminder, so duplicates replace each other
       renotify: !!data.tag,
@@ -83,7 +88,7 @@ self.addEventListener('push', (event) => {
       icon: url('icons/icon-192.png'),
       badge: url('icons/badge-96.png'),
       data: { url: data.url || './' },
-    }),
+    })]),
   );
 });
 

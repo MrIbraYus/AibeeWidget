@@ -32,6 +32,7 @@ export function cleanSyncBody(b) {
     tz: b.tz,
     settings: {
       rolloverHour: rollover,
+      badge: b.settings?.badge !== false,
       reminders: { enabled: rem.enabled !== false, followUpMinutes: [0, 30, 60, 120].includes(rem.followUpMinutes) ? rem.followUpMinutes : 60, silent: !!rem.silent },
       platforms,
     },

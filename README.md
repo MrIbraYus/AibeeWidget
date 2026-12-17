@@ -56,5 +56,8 @@ Env: `PORT`, `ALLOWED_ORIGIN`, `VAPID_SUBJECT`, `DATA_DIR`.
 
 Per device the server stores only: push subscription, timezone, reminder times, and the last two days' statuses.
 
+## Icon badge
+The Cadence icon shows how many platforms are still pending today (Badging API; installed PWA, iOS 16.4+ with notifications allowed). It updates on every status change and when the app opens, and each reminder push from the server carries the current count, so it also refreshes while the app is closed. Toggle: Settings → Notifications → Icon badge.
+
 ## Settings summary
 Per-platform enable/reminder/time · "same time for all" · master switch · follow-up interval · silent mode · test notification · light/dark/auto · week start · day-start hour · backup export/import · erase.

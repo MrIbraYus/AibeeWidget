@@ -155,3 +155,13 @@ test('sanitizeState survives hostile/corrupt input', () => {
     assert.equal(s.settings.theme, 'system');
   }
 });
+
+import { pendingCount } from '../src/lib/reminders.js';
+test('pendingCount counts only enabled, unresolved platforms', () => {
+  const s = defaultSettings();
+  assert.equal(pendingCount(s, {}, '2026-03-10'), 3);
+  assert.equal(pendingCount(s, { '2026-03-10': { linkedin: { s: 'posted' }, tiktok: { s: 'skipped' } } }, '2026-03-10'), 1);
+  s.platforms.instagram.enabled = false;
+  assert.equal(pendingCount(s, { '2026-03-10': { linkedin: { s: 'posted' } } }, '2026-03-10'), 1);
+  assert.equal(pendingCount(s, { '2026-03-09': { linkedin: { s: 'posted' } } }, '2026-03-10'), 2); // yesterday doesn't count
+});

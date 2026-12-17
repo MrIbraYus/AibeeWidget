@@ -16,6 +16,7 @@ export function defaultSettings() {
     platforms: Object.fromEntries(
       PLATFORMS.map((p) => [p.id, { enabled: true, reminder: true, time: p.defaultTime }]),
     ),
+    badge: true, // show today's pending count on the app icon
     push: { enabled: false, serverUrl: '' },
   };
 }

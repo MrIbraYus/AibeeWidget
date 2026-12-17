@@ -10,5 +10,5 @@ export function usePushSync(state) {
     const id = setTimeout(() => syncPush(serverUrl, state).catch(() => {}), 800);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, serverUrl, settings.platforms, settings.reminders, settings.rolloverHour, records]);
+  }, [enabled, serverUrl, settings.platforms, settings.reminders, settings.rolloverHour, settings.badge, records]);
 }

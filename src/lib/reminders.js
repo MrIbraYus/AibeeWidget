@@ -51,3 +51,8 @@ export function markNotified(log, dayKey, pids, nowMs) {
   next[dayKey] = day;
   return next;
 }
+
+/** Platforms enabled for tracking that are still pending on `dayKey` (drives the icon badge). */
+export function pendingCount(settings, records, dayKey) {
+  return PLATFORM_IDS.filter((pid) => settings.platforms?.[pid]?.enabled && !records?.[dayKey]?.[pid]?.s).length;
+}

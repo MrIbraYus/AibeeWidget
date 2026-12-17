@@ -36,6 +36,7 @@ export function sanitizeSettings(raw) {
       time: typeof p?.time === 'string' && TIME_RE.test(p.time) ? p.time : dp.time,
     };
   }
+  s.badge = raw.badge !== false;
   if (isObj(raw.push)) {
     s.push = {
       enabled: !!raw.push.enabled,

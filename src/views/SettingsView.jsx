@@ -134,6 +134,14 @@ function Notifications({ store }) {
         </div>
         <Divider />
         <Row>
+          <span>
+            <span className="block text-[15px]">Icon badge</span>
+            <span className="block text-[12.5px] text-muted">Show how many platforms are still pending</span>
+          </span>
+          <Toggle label="Icon badge" checked={settings.badge} onChange={(v) => dispatch({ type: 'SET_SETTINGS', patch: { badge: v } })} />
+        </Row>
+        <Divider />
+        <Row>
           <span className="text-[15px]">Silent notifications</span>
           <Toggle label="Silent notifications" checked={rem.silent} onChange={(v) => patch({ silent: v })} />
         </Row>

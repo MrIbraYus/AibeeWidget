@@ -77,3 +77,26 @@ test('worker: /api/test reports the push service verdict and rejects unknown dev
     globalThis.fetch = realFetch;
   }
 });
+
+test('worker: push payload carries the pending count for the icon badge', async () => {
+  const env = { CADENCE: kvStore() };
+  const base = body({ '2026-03-10': { linkedin: { s: 'posted' } } });
+  await call(env, '/api/sync', 'POST', { ...base, settings: { ...base.settings, badge: true } });
+  let sent;
+  await tick(env, Date.parse('2026-03-10T13:00:00Z'), async (_u, init) => ((sent = Buffer.from(init.body)), new Response(null, { status: 201 })));
+
+  // decrypt as the device would (RFC 8291)
+  const auth = Buffer.from(subscription.keys.auth, 'base64url');
+  const salt = sent.subarray(0, 16);
+  const idlen = sent[20];
+  const asPub = sent.subarray(21, 21 + idlen);
+  const cipher = sent.subarray(21 + idlen);
+  const hk = (s, ikm, info, n) => Buffer.from(crypto.hkdfSync('sha256', ikm, s, info, n));
+  const ikm = hk(auth, ua.computeSecret(asPub), Buffer.concat([Buffer.from('WebPush: info\0'), ua.getPublicKey(), asPub]), 32);
+  const d = crypto.createDecipheriv('aes-128-gcm', hk(salt, ikm, Buffer.from('Content-Encoding: aes128gcm\0'), 16), hk(salt, ikm, Buffer.from('Content-Encoding: nonce\0'), 12));
+  d.setAuthTag(cipher.subarray(-16));
+  const plain = Buffer.concat([d.update(cipher.subarray(0, -16)), d.final()]);
+  const msg = JSON.parse(plain.subarray(0, -1).toString());
+  assert.equal(msg.pending, 2); // instagram + tiktok still pending, linkedin posted
+  assert.match(msg.title, /Instagram/);
+});
