@@ -1,0 +1,14 @@
+name = "cadence-push"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["* * * * *"]   # every minute
+
+[[kv_namespaces]]
+binding = "CADENCE"
+id = "REPLACE_WITH_KV_ID"   # filled in automatically by the deploy workflow
+
+[vars]
+# Set to your app's origin to lock the API down, e.g. "https://mribrayus.github.io"
+ALLOWED_ORIGIN = "https://mribrayus.github.io"

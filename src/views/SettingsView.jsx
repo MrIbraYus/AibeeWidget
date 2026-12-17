@@ -3,7 +3,7 @@ import { PLATFORMS } from '../lib/platforms.js';
 import { PlatformTile } from '../components/PlatformIcon.jsx';
 import { Card, Divider, Row, SectionLabel, Segmented, Toggle, useToast } from '../components/ui.jsx';
 import { notificationSupport, requestPermission, showTest } from '../lib/notify.js';
-import { disablePush, enablePush, pushSupported } from '../lib/push.js';
+import { disablePush, enablePush, pushSupported, normalizeServerUrl, sendTestPush } from '../lib/push.js';
 import { sanitizeState } from '../lib/storage.js';
 import { useInstallPrompt } from '../hooks/useInstallPrompt.js';
 
@@ -188,13 +188,26 @@ function PushSettings({ store }) {
     setErr('');
     try {
       if (!push.serverUrl) throw new Error('Enter your push server URL first.');
+      dispatch({ type: 'SET_PUSH', patch: { serverUrl: normalizeServerUrl(push.serverUrl) } });
       const perm = await requestPermission();
       if (perm !== 'granted') throw new Error('Allow notifications first.');
-      await enablePush(push.serverUrl, state);
+      await enablePush(normalizeServerUrl(push.serverUrl), state);
       dispatch({ type: 'SET_PUSH', patch: { enabled: true } });
       toast('Background push is on');
     } catch (e) {
       setErr(e.message || 'Something went wrong.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const testPush = async () => {
+    setBusy(true);
+    setErr('');
+    try {
+      await sendTestPush(push.serverUrl);
+      toast('Test push sent. Close the app and wait a few seconds.');
+    } catch (e) {
+      setErr(e.message);
     } finally {
       setBusy(false);
     }
@@ -223,7 +236,7 @@ function PushSettings({ store }) {
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck="false"
-            placeholder="https://your-server.example.com"
+            placeholder="cadence-push.yourname.workers.dev"
             value={push.serverUrl}
             disabled={push.enabled}
             onChange={(e) => dispatch({ type: 'SET_PUSH', patch: { serverUrl: e.target.value } })}
@@ -235,14 +248,17 @@ function PushSettings({ store }) {
             {push.enabled ? 'Active. Reminders arrive even when the app is closed.' : supported ? 'Off' : 'Not supported in this browser'}
           </span>
           {push.enabled ? (
-            <button onClick={turnOff} disabled={busy} className="press rounded-xl bg-card2 px-4 py-2 text-[14px] font-semibold">Turn off</button>
+            <span className="flex gap-2">
+              <button onClick={testPush} disabled={busy} data-testid="test-push" className="press rounded-xl bg-card2 px-3 py-2 text-[14px] font-semibold">Test</button>
+              <button onClick={turnOff} disabled={busy} className="press rounded-xl bg-card2 px-3 py-2 text-[14px] font-semibold">Turn off</button>
+            </span>
           ) : (
             <button onClick={turnOn} disabled={busy || !supported} className="press rounded-xl bg-ink px-4 py-2 text-[14px] font-semibold text-bg disabled:opacity-40">{busy ? 'Connecting…' : 'Turn on'}</button>
           )}
         </Row>
         {err && <Help tone="warn">{err}</Help>}
         {sup.ios && !sup.standalone && <Help tone="warn">On iPhone, push only works from the Home Screen app.</Help>}
-        <Help>Run the included <code>server/</code> folder somewhere with HTTPS (see README). Cadence only sends it your reminder times and today's posted/skipped status, never anything else.</Help>
+        <Help>Needed for reminders while the app is closed. Deploy the free Cloudflare Worker from the README, paste its address here, then tap Turn on. Cadence only sends it your reminder times and today's posted/skipped status.</Help>
       </Card>
     </>
   );

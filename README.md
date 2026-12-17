@@ -23,7 +23,7 @@ Host `dist/` on any **HTTPS** static host (Netlify, Vercel, Cloudflare Pages, Gi
 | State | `src/state/` — reducer + `localStorage` (one JSON doc, validated on load, synced across tabs) |
 | UI | `src/components/`, `src/views/` (Today · History · Settings) |
 | PWA | `public/sw.js`, `public/manifest.webmanifest`, `public/icons/` |
-| Optional push | `src/lib/push.js`, `server/` |
+| Optional push | `src/lib/push.js`, `worker/` (Cloudflare), `server/` (Node) |
 
 **Data model.** `records[YYYY-MM-DD][platform] = { s: 'posted'|'skipped', at }`. *Pending* is the absence of a key, so a (day, platform) pair can never be duplicated, and a new day is automatically "all pending" while history is kept. The day key is derived from local time (optionally shifted by a "day starts at" hour for night owls) and re-evaluated every 15 s and on focus, so the dashboard rolls over at midnight even if the phone slept through it.
 
@@ -38,11 +38,23 @@ Host `dist/` on any **HTTPS** static host (Netlify, Vercel, Cloudflare Pages, Gi
 - **Android/Chrome & desktop:** same code works; installed PWAs are woken by push reliably.
 - Denied permission can only be undone in system/browser settings.
 
-### Running the push server
-```bash
-cd server && npm install && npm start      # PORT=8787, VAPID keys auto-created in server/data/
-```
-Deploy it anywhere with HTTPS and an always-on process (Fly.io, Render, Railway, a VPS). Env: `ALLOWED_ORIGIN` (set to your app's origin), `VAPID_SUBJECT` (`mailto:you@…`), `DATA_DIR`. Then in the app: Settings → Background push → paste the URL → Turn on. The server stores per device only: push subscription, timezone, reminder times, and the last two days' statuses.
+### Background push: deploy the free Cloudflare Worker (no computer needed)
+`worker/` is the recommended server: free, always on, runs a cron every minute, and uses the same reminder engine as the app. It sends standards-based `aes128gcm` + VAPID pushes, which Apple requires.
+
+1. Create a free account at cloudflare.com, then open **Workers & Pages** once and choose your `workers.dev` subdomain.
+2. Create an API token: My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers**. Copy it. Also copy your **Account ID** (shown on the Workers & Pages page).
+3. In GitHub: repo → Settings → Secrets and variables → Actions → New repository secret. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. Repo → **Actions** → *Deploy push server (Cloudflare Worker)* → **Run workflow**. When it finishes, the run summary shows your address (`https://cadence-push.<you>.workers.dev`).
+5. In Cadence (installed on the Home Screen) → Settings → **Background push** → paste the address → **Turn on** → **Test**.
+
+If your app is not hosted at `mribrayus.github.io`, edit `ALLOWED_ORIGIN` in `worker/wrangler.toml`.
+Run locally: `cd worker && npm install && npm run dev`.
+
+### Alternative: self-hosted Node server
+`server/` does the same job on any machine with HTTPS: `cd server && npm install && npm start`.
+Env: `PORT`, `ALLOWED_ORIGIN`, `VAPID_SUBJECT`, `DATA_DIR`.
+
+Per device the server stores only: push subscription, timezone, reminder times, and the last two days' statuses.
 
 ## Settings summary
 Per-platform enable/reminder/time · "same time for all" · master switch · follow-up interval · silent mode · test notification · light/dark/auto · week start · day-start hour · backup export/import · erase.
